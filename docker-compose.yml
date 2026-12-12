@@ -1,0 +1,14 @@
+# PostgreSQL com pgvector para testar o schema de db/schema.sql.
+# Uso: docker compose up -d
+# (A demo em si roda sem banco; isto é só para a versão de produção.)
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: rag_demo
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag_demo_local
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
