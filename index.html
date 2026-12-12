@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAG + pgvector — busca semântica local</title>
+  <meta name="description" content="Demo de RAG rodando 100% no navegador: chunking, TF-IDF e similaridade de cosseno, com o schema pgvector no repositório." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="pagina">
+    <header class="topo">
+      <span class="selo"><span class="ponto"></span>demo local · sem API paga</span>
+      <h1>RAG + pgvector, sem mistério</h1>
+      <p class="sub">Pergunte algo sobre os 5 documentos de exemplo. A busca quebra os textos em
+        pedaços, transforma em vetores TF-IDF e ranqueia por similaridade de cosseno —
+        tudo aqui no seu navegador. No repositório tem a mesma lógica em Python/FastAPI
+        e o schema do pgvector pra versão de verdade.</p>
+    </header>
+
+    <section class="cartao" aria-label="Perguntar aos documentos">
+      <label class="rotulo" for="pergunta">Sua pergunta</label>
+      <div class="linha-busca">
+        <input id="pergunta" type="text" placeholder="Ex.: como o pgvector busca vetores?"
+               autocomplete="off" />
+        <button id="buscar" class="primario" type="button">Buscar</button>
+      </div>
+      <div class="atalhos" id="atalhos"></div>
+      <div id="resultado" class="resultado" aria-live="polite"></div>
+    </section>
+
+    <section class="grade" aria-label="Como funciona">
+      <article class="cartao passo">
+        <span class="numero">1</span>
+        <h2>Chunking</h2>
+        <p>Documentos longos viram pedaços de ~420 caracteres, com sobreposição e corte no fim das frases.</p>
+      </article>
+      <article class="cartao passo">
+        <span class="numero">2</span>
+        <h2>Vetor</h2>
+        <p>Cada pedaço vira um vetor TF-IDF normalizado. Em produção, esse passo é um modelo de embeddings + pgvector.</p>
+      </article>
+      <article class="cartao passo">
+        <span class="numero">3</span>
+        <h2>Cosseno + fonte</h2>
+        <p>A pergunta também vira vetor; os trechos mais próximos voltam com score e fonte citada. Nada inventado.</p>
+      </article>
+    </section>
+
+    <footer class="rodape">
+      <p>Projeto pessoal de estudo · código no GitHub:
+        <a href="https://github.com/LowM1nt/rag-pgvector-demo">LowM1nt/rag-pgvector-demo</a></p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
