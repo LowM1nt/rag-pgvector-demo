@@ -9,6 +9,10 @@ from .embeddings import TfidfEmbedder, cosine
 
 def chunk_text(text: str, max_chars: int = 420, overlap: int = 60) -> list[str]:
     """Quebra o texto em pedaços com sobreposição, respeitando frases."""
+    if max_chars < 1:
+        raise ValueError("max_chars deve ser positivo")
+    if overlap < 0 or overlap >= max_chars:
+        raise ValueError("overlap deve ser menor que max_chars")
     text = " ".join(text.split())
     if len(text) <= max_chars:
         return [text] if text else []
@@ -65,6 +69,8 @@ class VectorStore:
         return len(pieces)
 
     def search(self, query: str, top_k: int = 3, min_score: float = 0.05) -> list[SearchHit]:
+        if top_k < 1:
+            return []
         query_vector = self.embedder.embed(query)
         hits = [
             SearchHit(c.doc_id, c.title, c.text, round(cosine(query_vector, c.vector), 4))
