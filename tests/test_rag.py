@@ -51,6 +51,13 @@ class TestChunking(unittest.TestCase):
         self.assertTrue(all(len(c) <= 220 for c in chunks))
 
 
+    def test_parametros_invalidos_nao_perdem_texto_em_silencio(self):
+        with self.assertRaises(ValueError):
+            chunk_text("texto longo", max_chars=0)
+        with self.assertRaises(ValueError):
+            chunk_text("texto longo", max_chars=10, overlap=10)
+
+
 class TestVectorStore(unittest.TestCase):
     def setUp(self):
         self.store = VectorStore()
@@ -69,6 +76,10 @@ class TestVectorStore(unittest.TestCase):
     def test_pergunta_fora_do_tema_nao_inventa(self):
         result = self.store.answer("qual a receita de bolo de cenoura?")
         self.assertEqual(result["sources"], [])
+
+    def test_top_k_invalido_retorna_vazio(self):
+        self.assertEqual(self.store.search("pgvector", top_k=-1), [])
+        self.assertEqual(self.store.search("pgvector", top_k=0), [])
 
     def test_resposta_cita_fontes(self):
         result = self.store.answer("o que é chunking?")
