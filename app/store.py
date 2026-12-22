@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from .embeddings import TfidfEmbedder, cosine
@@ -57,18 +58,32 @@ class VectorStore:
         self.chunks: list[Chunk] = []
 
     def index(self, documents: list[dict]) -> int:
-        """documents: [{id, title, text}]. Retorna nº de chunks indexados."""
+        """documents: [{id, title, text}]. Retorna nº de chunks indexados.
+
+        Entrada vazia ou com campo em branco levanta ValueError e preserva
+        o índice atual: reindexar com nada não pode apagar a busca em silêncio.
+        """
+        if not documents:
+            raise ValueError("documents deve conter ao menos um documento")
         pieces: list[Chunk] = []
         for doc in documents:
-            for piece in chunk_text(doc["text"]):
-                pieces.append(Chunk(doc_id=doc["id"], title=doc["title"], text=piece))
-        self.embedder.fit([p.text for p in pieces])
+            doc_id = str(doc.get("id", "")).strip()
+            title = str(doc.get("title", "")).strip()
+            text = str(doc.get("text", "")).strip()
+            if not doc_id or not title or not text:
+                raise ValueError("id, title e text devem ser preenchidos")
+            for piece in chunk_text(text):
+                pieces.append(Chunk(doc_id=doc_id, title=title, text=piece))
+        embedder = TfidfEmbedder().fit([p.text for p in pieces])
         for piece in pieces:
-            piece.vector = self.embedder.embed(piece.text)
+            piece.vector = embedder.embed(piece.text)
+        self.embedder = embedder
         self.chunks = pieces
         return len(pieces)
 
     def search(self, query: str, top_k: int = 3, min_score: float = 0.05) -> list[SearchHit]:
+        if not math.isfinite(min_score) or not 0.0 <= min_score <= 1.0:
+            raise ValueError("min_score deve estar entre 0 e 1")
         if top_k < 1:
             return []
         query_vector = self.embedder.embed(query)

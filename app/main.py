@@ -4,7 +4,7 @@ Rodar:  uvicorn app.main:app --reload
 Docs:   http://127.0.0.1:8000/docs
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -21,9 +21,9 @@ store.index(DOCUMENTS)
 
 
 class DocumentIn(BaseModel):
-    id: str
-    title: str
-    text: str
+    id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    text: str = Field(min_length=1)
 
 
 class AskIn(BaseModel):
@@ -38,7 +38,10 @@ def health() -> dict:
 
 @app.post("/index")
 def index(documents: list[DocumentIn]) -> dict:
-    total = store.index([d.model_dump() for d in documents])
+    try:
+        total = store.index([d.model_dump() for d in documents])
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"chunks_indexados": total}
 
 

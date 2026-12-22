@@ -3,6 +3,7 @@
 Rodar:  python3 -m unittest discover -s tests -v
 """
 
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -80,6 +81,20 @@ class TestVectorStore(unittest.TestCase):
     def test_top_k_invalido_retorna_vazio(self):
         self.assertEqual(self.store.search("pgvector", top_k=-1), [])
         self.assertEqual(self.store.search("pgvector", top_k=0), [])
+
+    def test_min_score_invalido_nao_filtra_em_silencio(self):
+        for min_score in (-0.1, 1.1, math.nan, math.inf):
+            with self.assertRaises(ValueError):
+                self.store.search("pgvector", min_score=min_score)
+
+    def test_index_vazio_ou_em_branco_preserva_indice_atual(self):
+        chunks_antes = len(self.store.chunks)
+        with self.assertRaises(ValueError):
+            self.store.index([])
+        with self.assertRaises(ValueError):
+            self.store.index([{"id": "x", "title": "Doc", "text": "   "}])
+        self.assertEqual(len(self.store.chunks), chunks_antes)
+        self.assertTrue(self.store.search("como o pgvector busca vetores?"))
 
     def test_resposta_cita_fontes(self):
         result = self.store.answer("o que é chunking?")
